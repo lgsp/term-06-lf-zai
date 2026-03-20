@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminale - Limites des Fonctions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f1218;
+            --bg-secondary: #161b22;
+            --bg-card: #1c2129;
+            --bg-elevated: #262d38;
+            --text-primary: #e8eaed;
+            --text-secondary: #9aa0a6;
+            --text-muted: #5f6368;
+            --accent-primary: #34d399;
+            --accent-secondary: #10b981;
+            --accent-glow: rgba(52, 211, 153, 0.3);
+            --accent-alt: #fbbf24;
+            --border-color: #3c4251;
+            --danger: #f87171;
+            --success: #4ade80;
+            --warning: #fcd34d;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: 'Source Serif 4', Georgia, serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        h1, h2, h3, h4, h5, h6, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .bg-mesh {
+            background-image: 
+                radial-gradient(ellipse 80% 60% at 10% 0%, rgba(52, 211, 153, 0.1), transparent),
+                radial-gradient(ellipse 60% 50% at 90% 100%, rgba(251, 191, 36, 0.08), transparent),
+                linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 35px var(--accent-glow);
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active { color: var(--accent-primary); }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #0f1218;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .code-editor {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #c9d1d9;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .code-editor:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .output-area {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            color: #7ee787;
+            min-height: 100px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .math-block {
+            background: var(--bg-elevated);
+            border-left: 4px solid var(--accent-primary);
+            padding: 20px 24px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 12px 16px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .tab-btn:hover { color: var(--text-primary); }
+
+        .tab-btn.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .qcm-option {
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .qcm-option:hover {
+            border-color: var(--accent-primary);
+            background: rgba(52, 211, 153, 0.1);
+        }
+
+        .qcm-option.selected {
+            border-color: var(--accent-primary);
+            background: rgba(52, 211, 153, 0.15);
+        }
+
+        .qcm-option.correct {
+            border-color: var(--success);
+            background: rgba(74, 222, 128, 0.2);
+        }
+
+        .qcm-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(248, 113, 113, 0.2);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            transition: width 0.3s ease;
+        }
+
+        .timer-ring {
+            stroke: var(--accent-primary);
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .timer-ring.warning { stroke: var(--warning); }
+        .timer-ring.danger { stroke: var(--danger); }
+
+        .theorem-box {
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.1), rgba(251, 191, 36, 0.06));
+            border: 1px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        .theorem-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .example-box {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .example-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-alt);
+            margin-bottom: 10px;
+        }
+
+        .accordion-header {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .accordion-content.open { max-height: 3000px; }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.25;
+            animation: floatUp 32s infinite;
+        }
+
+        @keyframes floatUp {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.25; }
+            90% { opacity: 0.25; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+            margin: 60px 0;
+        }
+
+        .glow-text { text-shadow: 0 0 50px var(--accent-glow); }
+        .katex { font-size: 1.1em; }
+
+        .limit-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95em;
+        }
+
+        .limit-table th, .limit-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            text-align: center;
+        }
+
+        .limit-table th {
+            background: var(--bg-elevated);
+            color: var(--accent-primary);
+        }
+
+        @media (max-width: 768px) {
+            .code-editor { font-size: 12px; }
+            .math-block { padding: 12px 16px; font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body class="bg-mesh min-h-screen">
+    <div class="floating-particles" id="particles" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-opacity-90 backdrop-blur-lg border-b border-gray-800" style="background: rgba(15, 18, 24, 0.92);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-400 to-amber-400 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                    </div>
+                    <span class="font-display font-bold text-xl">Terminale - Limites des Fonctions</span>
+                </div>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#cours" class="nav-link">Cours</a>
+                    <a href="#demonstrations" class="nav-link">Demonstrations</a>
+                    <a href="#algorithmes" class="nav-link">Algorithmes</a>
+                    <a href="#qcm" class="nav-link">QCM</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-800" aria-label="Menu mobile">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-gray-800">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#cours" class="block nav-link py-2">Cours</a>
+                <a href="#demonstrations" class="block nav-link py-2">Demonstrations</a>
+                <a href="#algorithmes" class="block nav-link py-2">Algorithmes</a>
+                <a href="#qcm" class="block nav-link py-2">QCM</a>
+                <a href="#contact" class="block nav-link py-2">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 px-4 relative z-10">
+        <div class="max-w-5xl mx-auto text-center">
+            <div class="inline-block mb-6 px-4 py-2 rounded-full border border-emerald-500/30 bg-emerald-500/10">
+                <span class="font-display text-emerald-400 text-sm font-medium">Niveau Terminale - Specialite Mathematiques</span>
+            </div>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight glow-text">
+                Limites des fonctions
+            </h1>
+            <p class="text-lg sm:text-xl text-gray-400 mb-4 max-w-3xl mx-auto">
+                Comportement asymptotique, theoremes d'operations et comparaisons.
+            </p>
+            <a href="https://eduscol.education.gouv.fr/sites/default/files/document/spe246annexe1158907pdf-84159.pdf" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 text-emerald-400 hover:text-emerald-300 transition-colors font-display">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+                Programme officiel (page 11)
+            </a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Contenus et Capacites -->
+        <section id="cours" class="py-16 px-4">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contenus et Capacites attendues</h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-12">
+                        <div class="card p-6">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-emerald-400 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                                Contenus
+                            </h3>
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start gap-3"><span class="text-emerald-500 mt-1">-></span><span>Limite finie ou infinie en l'infini</span></li>
+                                <li class="flex items-start gap-3"><span class="text-emerald-500 mt-1">-></span><span>Limite finie ou infinie en un point</span></li>
+                                <li class="flex items-start gap-3"><span class="text-emerald-500 mt-1">-></span><span>Unicite de la limite</span></li>
+                                <li class="flex items-start gap-3"><span class="text-emerald-500 mt-1">-></span><span>Operations sur les limites</span></li>
+                                <li class="flex items-start gap-3"><span class="text-emerald-500 mt-1">-></span><span>Limite d'une fonction composee</span></li>
+                                <li class="flex items-start gap-3"><span class="text-emerald-500 mt-1">-></span><span>Theoremes de comparaison</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="card p-6">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-amber-400 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                                </svg>
+                                Capacites attendues
+                            </h3>
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Determiner une limite par conjecture</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Utiliser les theoremes d'operations</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Determiner la limite d'une composee</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Utiliser les theoremes de comparaison</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Determiner des asymptotes</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Etudier les branches infinies</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rappels de cours -->
+                <div class="reveal">
+                    <h2 class="font-display text-3xl font-bold mb-8 text-center">Rappels de cours</h2>
+                    
+                    <div class="flex flex-wrap justify-center gap-2 mb-8 border-b border-gray-700">
+                        <button class="tab-btn active" data-tab="definitions">Definitions</button>
+                        <button class="tab-btn" data-tab="operations">Operations</button>
+                        <button class="tab-btn" data-tab="composee">Composee</button>
+                        <button class="tab-btn" data-tab="comparaison">Comparaison</button>
+                        <button class="tab-btn" data-tab="references">Fonctions ref</button>
+                        <button class="tab-btn" data-tab="asymptotes">Asymptotes</button>
+                    </div>
+
+                    <!-- Tab: Definitions -->
+                    <div id="tab-definitions" class="tab-content active">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-emerald-400">Definitions des limites</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Limite finie en l'infini</div>
+                                <p> Dire que la fonction $f$ a pour limite le reel $L$ en $+\infty$ signifie que tout intervalle ouvert contenant $L$ contient toutes les valeurs $f(x)$ pour $x$ assez grand. On note :</p>
+                                <div class="math-block">
+                                    $$\lim_{x \to +\infty} f(x) = L$$                                 </div>
+                                <p class="mt-2">Definition formalisee : Pour tout $\varepsilon > 0$, il existe $A > 0$ tel que $x > A \Rightarrow |f(x) - L| < \varepsilon$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Limite infinie en l'infini</div>
+                                <p>$f$ a pour limite $+\infty$ en $+\infty$ si pour tout reel $M$, il existe $A$ tel que $x > A \Rightarrow f(x) > M$.</p>
+                                <div class="math-block">
+                                    $$\lim_{x \to +\infty} f(x) = +\infty$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Limite en un point $a$</div>
+                                <ul class="space-y-2 mt-3">
+                                    <li><strong>Limite finie :</strong> $\lim_{x \to a} f(x) = L$ : les valeurs de $f(x)$ se rapprochent de $L$ quand $x$ se rapproche de $a$.</li>
+                                    <li><strong>Limite infinie :</strong> $\lim_{x \to a} f(x) = +\infty$ : les valeurs de $f(x)$ deviennent arbitrairement grandes quand $x \to a$.</li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Unicite de la limite</div>
+                                <p>Si $f$ admet une limite (finie ou infinie) en un point ou en l'infini, cette limite est <strong>unique</strong>.</p>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemples</div>
+                                <ul class="space-y-2">
+                                    <li>$\lim_{x \to +\infty} \frac{1}{x} = 0$</li>
+                                    <li>$\lim_{x \to 0^+} \frac{1}{x} = +\infty$</li>
+                                    <li>$\lim_{x \to +\infty} x^2 = +\infty$</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Operations -->
+                    <div id="tab-operations" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-emerald-400">Operations sur les limites</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Somme de limites</div>
+                                <div class="overflow-x-auto">
+                                    <table class="limit-table mt-3">
+                                        <thead>
+                                            <tr>
+                                                <th>$\lim f$</th>
+                                                <th>$l$</th>
+                                                <th>$l$</th>
+                                                <th>$l$</th>
+                                                <th>$+\infty$</th>
+                                                <th>$+\infty$</th>
+                                                <th>$-\infty$</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>$\lim g$</td>
+                                                <td>$l'$</td>
+                                                <td>$+\infty$</td>
+                                                <td>$-\infty$</td>
+                                                <td>$+\infty$</td>
+                                                <td>$-\infty$</td>
+                                                <td>$-\infty$</td>
+                                            </tr>
+                                            <tr class="bg-gray-800/30">
+                                                <td>$\lim(f+g)$</td>
+                                                <td>$l+l'$</td>
+                                                <td>$+\infty$</td>
+                                                <td>$-\infty$</td>
+                                                <td>$+\infty$</td>
+                                                <td class="text-red-400">FI</td>
+                                                <td>$-\infty$</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Produit de limites</div>
+                                <div class="overflow-x-auto">
+                                    <table class="limit-table mt-3">
+                                        <thead>
+                                            <tr>
+                                                <th>$\lim f$</th>
+                                                <th>$l$</th>
+                                                <th>$l>0$</th>
+                                                <th>$l<0$</th>
+                                                <th>$+\infty$</th>
+                                                <th>$+\infty$</th>
+                                                <th>$0$</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>$\lim g$</td>
+                                                <td>$l'$</td>
+                                                <td>$+\infty$</td>
+                                                <td>$+\infty$</td>
+                                                <td>$+\infty$</td>
+                                                <td>$-\infty$</td>
+                                                <td>$\pm\infty$</td>
+                                            </tr>
+                                            <tr class="bg-gray-800/30">
+                                                <td>$\lim(f \times g)$</td>
+                                                <td>$l \times l'$</td>
+                                                <td>$+\infty$</td>
+                                                <td>$-\infty$</td>
+                                                <td>$+\infty$</td>
+                                                <td>$-\infty$</td>
+                                                <td class="text-red-400">FI</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Quotient de limites</div>
+                                <p class="mt-2">$\lim \frac{f}{g} = \frac{\lim f}{\lim g}$ si $\lim g \neq 0$.</p>
+                                <p class="mt-2"><strong>Formes indeterminees :</strong> $\frac{0}{0}$, $\frac{\infty}{\infty}$</p>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple de levée d'indétermination</div>
+                                <p>$\lim_{x \to +\infty} \frac{x^2 + x}{x} = \lim_{x \to +\infty} \frac{x(x+1)}{x} = \lim_{x \to +\infty} (x+1) = +\infty$</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Composee -->
+                    <div id="tab-composee" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-emerald-400">Limite d'une fonction composee</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Theoreme</div>
+                                <p>Soit $f$ definie sur un intervalle $I$, $g$ sur un intervalle $J$ tel que $f(I) \subset J$.</p>
+                                <p class="mt-2">Si $\lim_{x \to a} f(x) = b$ et $\lim_{y \to b} g(y) = L$, alors :</p>
+                                <div class="math-block">
+                                    $$\lim_{x \to a} g(f(x)) = L$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Cas particuliers</div>
+                                <ul class="space-y-2 mt-3">
+                                    <li>Si $\lim_{x \to a} f(x) = +\infty$ et $\lim_{y \to +\infty} g(y) = L$ : $\lim_{x \to a} g(f(x)) = L$</li>
+                                    <li>Si $\lim_{x \to +\infty} f(x) = b$ et $\lim_{y \to b} g(y) = L$ : $\lim_{x \to +\infty} g(f(x)) = L$</li>
+                                </ul>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>Soit $h(x) = \sqrt{x^2 + 1}$. On pose $f(x) = x^2 + 1$ et $g(y) = \sqrt{y}$.</p>
+                                <p class="mt-2">$\lim_{x \to +\infty} f(x) = +\infty$ et $\lim_{y \to +\infty} g(y) = +\infty$.</p>
+                                <p class="mt-2">Donc $\lim_{x \to +\infty} h(x) = +\infty$.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Comparaison -->
+                    <div id="tab-comparaison" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-emerald-400">Theoremes de comparaison</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Theoreme des gendarmes</div>
+                                <p>Si pour $x$ assez grand (ou proche de $a$) :</p>
+                                <div class="math-block">
+                                    $$g(x) \leq f(x) \leq h(x)$$                                 </div>
+                                <p>et $\lim g(x) = \lim h(x) = L$, alors $\lim f(x) = L$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Theoreme de comparaison</div>
+                                <ul class="space-y-2 mt-3">
+                                    <li>Si $f(x) \geq g(x)$ et $\lim g(x) = +\infty$, alors $\lim f(x) = +\infty$.</li>
+                                    <li>Si $f(x) \leq g(x)$ et $\lim g(x) = -\infty$, alors $\lim f(x) = -\infty$.</li>
+                                </ul>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Passage a la limite</div>
+                                <p>Si $f(x) \leq g(x)$ au voisinage de $a$, et si $f$ et $g$ admettent des limites finies en $a$, alors :</p>
+                                <div class="math-block">
+                                    $$\lim_{x \to a} f(x) \leq \lim_{x \to a} g(x)$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>$\lim_{x \to +\infty} \frac{\sin x}{x}$.</p>
+                                <p class="mt-2">Pour tout $x > 0$ : $-1 \leq \sin x \leq 1$, donc $-\frac{1}{x} \leq \frac{\sin x}{x} \leq \frac{1}{x}$.</p>
+                                <p class="mt-2">Par le theoreme des gendarmes, $\lim_{x \to +\infty} \frac{\sin x}{x} = 0$.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Fonctions de référence -->
+                    <div id="tab-references" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-emerald-400">Fonctions de reference</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Croissances comparees en $+\infty$</div>
+                                <p>Pour $\alpha > 0$, $\beta > 0$, $n \in \mathbb{N}^*$ :</p>
+                                <div class="math-block">
+                                    $$\lim_{x \to +\infty} \frac{(\ln x)^\alpha}{x^\beta} = 0 \quad \text{et} \quad \lim_{x \to +\infty} \frac{e^{\beta x}}{x^n} = +\infty$$                                 </div>
+                                <p class="mt-3"><strong>Ordre de croissance :</strong> $\ln x \ll x^\alpha \ll e^x$ (pour $x \to +\infty$)</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Limites particulieres</div>
+                                <ul class="space-y-2 mt-3">
+                                    <li>$\lim_{x \to +\infty} \ln x = +\infty$ et $\lim_{x \to 0^+} \ln x = -\infty$</li>
+                                    <li>$\lim_{x \to +\infty} e^x = +\infty$ et $\lim_{x \to -\infty} e^x = 0$</li>
+                                    <li>$\lim_{x \to +\infty} x^n = +\infty$ (si $n > 0$)</li>
+                                    <li>$\lim_{x \to +\infty} \sqrt{x} = +\infty$</li>
+                                    <li>$\lim_{x \to 0} \frac{\sin x}{x} = 1$</li>
+                                </ul>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Application</div>
+                                <p>$\lim_{x \to +\infty} \frac{e^x}{x^2} = +\infty$ (l'exponentielle "gagne" sur tout polynome).</p>
+                                <p class="mt-2">$\lim_{x \to +\infty} \frac{\ln x}{x} = 0$ (le logarithme "perd" devant $x$).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Asymptotes -->
+                    <div id="tab-asymptotes" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-emerald-400">Asymptotes</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Asymptote horizontale</div>
+                                <p>Si $\lim_{x \to +\infty} f(x) = L$ (ou $\lim_{x \to -\infty} f(x) = L$), alors la droite d'equation $y = L$ est une <strong>asymptote horizontale</strong> a la courbe de $f$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Asymptote verticale</div>
+                                <p>Si $\lim_{x \to a} f(x) = \pm\infty$ (ou limite a gauche/droite), alors la droite d'equation $x = a$ est une <strong>asymptote verticale</strong> a la courbe de $f$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Asymptote oblique</div>
+                                <p>Si $\lim_{x \to \pm\infty} [f(x) - (ax + b)] = 0$, alors la droite $y = ax + b$ est une <strong>asymptote oblique</strong>.</p>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple</div>
+                                <p>$f(x) = \frac{2x+1}{x-1}$.</p>
+                                <p class="mt-2">$\lim_{x \to +\infty} f(x) = 2$ : asymptote horizontale $y = 2$.</p>
+                                <p class="mt-2">$\lim_{x \to 1} f(x) = \pm\infty$ : asymptote verticale $x = 1$.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Demonstrations -->
+        <section id="demonstrations" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Demonstrations</h2>
+
+                    <div class="card mb-6 overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-emerald-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Limite de $\frac{\ln x}{x}$ en $+\infty$</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration (Hors programme mais utile)</div>
+                                    <p>Posons $x = e^t$. Quand $x \to +\infty$, on a $t \to +\infty$.</p>
+                                    <div class="math-block">
+                                        $$\frac{\ln x}{x} = \frac{\ln(e^t)}{e^t} = \frac{t}{e^t}$$                                     </div>
+                                    <p class="mt-3">On sait que $\lim_{t \to +\infty} \frac{e^t}{t} = +\infty$ (croissance comparee), donc $\lim_{t \to +\infty} \frac{t}{e^t} = 0$.</p>
+                                    <p class="mt-3">Conclusion : $\lim_{x \to +\infty} \frac{\ln x}{x} = 0$.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-6 overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-emerald-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Unicite de la limite</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration par l'absurde</div>
+                                    <p>Supposons que $f$ admette deux limites distinctes $L_1$ et $L_2$ en $a$, avec $L_1 < L_2$.</p>
+                                    <p class="mt-3">Posons $\varepsilon = \frac{L_2 - L_1}{2} > 0$.</p>
+                                    <ul class="mt-3 space-y-2">
+                                        <li>Il existe un voisinage de $a$ où $|f(x) - L_1| < \varepsilon$.</li>
+                                        <li>Il existe un voisinage de $a$ où $|f(x) - L_2| < \varepsilon$.</li>
+                                    </ul>
+                                    <p class="mt-3">Sur l'intersection de ces voisinages, on aurait simultanement $f(x) < L_1 + \varepsilon$ et $f(x) > L_2 - \varepsilon$.</p>
+                                    <p class="mt-3">Or $L_1 + \varepsilon = L_2 - \varepsilon$, ce qui est impossible. Donc $L_1 = L_2$.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-emerald-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Limite de $\frac{e^x}{x}$ en $+\infty$</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p>Pour $x > 0$ : $e^x = 1 + x + \frac{x^2}{2} + \frac{x^3}{6} + ... > \frac{x^2}{2}$.</p>
+                                    <p class="mt-3">Donc $\frac{e^x}{x} > \frac{x}{2}$.</p>
+                                    <p class="mt-3">Comme $\lim_{x \to +\infty} \frac{x}{2} = +\infty$, par comparaison : $\lim_{x \to +\infty} \frac{e^x}{x} = +\infty$.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Algorithmes -->
+        <section id="algorithmes" class="py-16 px-4">
+            <div class="max-w-5xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">Algorithmes</h2>
+                    <p class="text-center text-gray-400 mb-8">Code Python executable, modifiable et telechargeable</p>
+
+                    <div class="mb-4 flex items-center gap-3">
+                        <span class="text-sm text-gray-400">Statut Python :</span>
+                        <span id="py-status" class="px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-400">Chargement...</span>
+                    </div>
+
+                    <!-- Algorithme 1 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-emerald-400">1. Conjecture graphique et numerique</h3>
+                        <p class="text-gray-400 mb-4">Approcher une limite par le calcul de valeurs.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code1" class="code-editor w-full p-4" rows="22">import math
+
+def conjecturer_limite(f, x_values, description=""):
+    """Calcule f(x) pour differentes valeurs et affiche le tableau"""
+    print(f"\n{description}")
+    print("-" * 40)
+    print(f"{'x':>15} | {'f(x)':>15}")
+    print("-" * 40)
+    for x in x_values:
+        try:
+            y = f(x)
+            if abs(y) > 1e10:
+                print(f"{x:>15.6f} | {'infini':>15}")
+            elif math.isnan(y):
+                print(f"{x:>15.6f} | {'non defini':>15}")
+            else:
+                print(f"{x:>15.6f} | {y:>15.6f}")
+        except:
+            print(f"{x:>15.6f} | {'erreur':>15}")
+
+# Exemple 1 : Limite en +infini
+print("=" * 50)
+print("CONJECTURE DE LIMITE EN +INFINI")
+print("=" * 50)
+
+f1 = lambda x: (3*x + 2) / (x + 1)
+x_grands = [10, 100, 1000, 10000, 100000]
+conjecturer_limite(f1, x_grands, "f(x) = (3x+2)/(x+1) quand x -> +infini")
+
+print("\nConjecture : la limite semble etre 3.")
+
+# Exemple 2 : Limite en 0
+print("\n" + "=" * 50)
+print("CONJECTURE DE LIMITE EN 0")
+print("=" * 50)
+
+f2 = lambda x: math.sin(x) / x
+x_proches_0 = [0.1, 0.01, 0.001, 0.0001, -0.0001, -0.001, -0.01]
+conjecturer_limite(f2, x_proches_0, "f(x) = sin(x)/x quand x -> 0")
+
+print("\nConjecture : la limite semble etre 1.")
+
+# Exemple 3 : Limite infinie
+print("\n" + "=" * 50)
+print("CONJECTURE DE LIMITE INFINIE")
+print("=" * 50)
+
+f3 = lambda x: 1 / (x**2)
+x_proches_0_bis = [0.1, 0.01, 0.001, 0.0001]
+conjecturer_limite(f3, x_proches_0_bis, "f(x) = 1/x^2 quand x -> 0")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code1', 'output1')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code1', 'conjecture_limite.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code1')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output1" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 2 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-emerald-400">2. Recherche de seuil</h3>
+                        <p class="text-gray-400 mb-4">Trouver A tel que $x > A \Rightarrow |f(x) - L| < \varepsilon$.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code2" class="code-editor w-full p-4" rows="22">import math
+
+def trouver_seuil(f, L, epsilon, max_iter=100000):
+    """
+    Trouve un seuil A tel que pour tout x > A, |f(x) - L| < epsilon
+    Par recherche dichotomique
+    """
+    # Recherche par tests successifs
+    A = 1
+    while abs(f(A) - L) >= epsilon:
+        A *= 2
+        if A > max_iter:
+            return None  # Seuil non trouve
+    
+    # Affinage (optionnel)
+    # On pourrait faire une recherche plus precise
+    return A
+
+def verifier_seuil(f, L, epsilon, A):
+    """Verifie que le seuil fonctionne"""
+    for x in [A, A+1, A*10, A*100]:
+        if abs(f(x) - L) >= epsilon:
+            return False
+    return True
+
+# Tests
+print("=" * 50)
+print("RECHERCHE DE SEUIL")
+print("=" * 50)
+
+# Exemple 1 : f(x) = 1/x, L = 0
+f1 = lambda x: 1/x
+L1 = 0
+
+for eps in [0.1, 0.01, 0.001, 0.0001]:
+    A = trouver_seuil(f1, L1, eps)
+    print(f"\nPour epsilon = {eps}:")
+    print(f"  Seuil A = {A}")
+    print(f"  Verification : f({A}) = {f1(A):.6f}")
+    print(f"  |f({A}) - 0| = {abs(f1(A) - 0):.6f} < {eps} ? {abs(f1(A)) < eps}")
+
+# Exemple 2 : f(x) = (2x+1)/(x+3) -> 2
+print("\n" + "-" * 50)
+f2 = lambda x: (2*x + 1) / (x + 3)
+L2 = 2
+
+for eps in [0.1, 0.01, 0.001]:
+    A = trouver_seuil(f2, L2, eps)
+    print(f"\nPour epsilon = {eps}:")
+    print(f"  Seuil A = {A}")
+    print(f"  f({A}) = {f2(A):.6f}")
+    print(f"  |f({A}) - 2| = {abs(f2(A) - 2):.6f}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code2', 'output2')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code2', 'recherche_seuil.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code2')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output2" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 3 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-emerald-400">3. Croissances comparees</h3>
+                        <p class="text-gray-400 mb-4">Comparer les vitesses de croissance de $\ln$, $x^n$ et $e^x$.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code3" class="code-editor w-full p-4" rows="22">import math
+
+def comparer_croissances(x_values):
+    """Compare ln(x), sqrt(x), x, x^2, e^x pour differentes valeurs"""
+    print(f"{'x':>8} | {'ln(x)':>10} | {'sqrt(x)':>10} | {'x':>10} | {'x^2':>10} | {'e^x':>10}")
+    print("-" * 75)
+    
+    for x in x_values:
+        ln_x = math.log(x) if x > 0 else float('-inf')
+        sqrt_x = math.sqrt(x) if x >= 0 else float('nan')
+        x2 = x ** 2
+        exp_x = math.exp(x)
+        
+        print(f"{x:>8.1f} | {ln_x:>10.3f} | {sqrt_x:>10.3f} | {x:>10.1f} | {x2:>10.1f} | {exp_x:>10.1f}")
+
+# Tests
+print("=" * 50)
+print("COMPARAISON DES CROISSANCES")
+print("=" * 50)
+
+x_values = [1, 2, 5, 10, 20, 50, 100]
+comparer_croissances(x_values)
+
+print("\n" + "=" * 50)
+print("RAPPORTS ENTRE FONCTIONS")
+print("=" * 50)
+
+def calculer_rapports(x_values):
+    """Calcule les rapports ln(x)/x, ln(x)/x^2, e^x/x, e^x/x^2"""
+    print(f"{'x':>8} | {'ln(x)/x':>12} | {'ln(x)/x^2':>12} | {'e^x/x':>12} | {'e^x/x^2':>12}")
+    print("-" * 65)
+    
+    for x in x_values:
+        if x > 0:
+            ln_sur_x = math.log(x) / x
+            ln_sur_x2 = math.log(x) / (x**2)
+            exp_sur_x = math.exp(x) / x
+            exp_sur_x2 = math.exp(x) / (x**2)
+            
+            print(f"{x:>8.1f} | {ln_sur_x:>12.6f} | {ln_sur_x2:>12.8f} | {exp_sur_x:>12.2f} | {exp_sur_x2:>12.2f}")
+
+calculer_rapports([1, 2, 5, 10, 20, 50, 100])
+
+print("\nInterpretation :")
+print("- ln(x)/x -> 0 (ln perd contre x)")
+print("- e^x/x -> +infini (exp gagne contre x)")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code3', 'output3')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code3', 'croissances_comparees.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code3')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output3" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 4 -->
+                    <div class="card p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-emerald-400">4. Determination d'asymptotes</h3>
+                        <p class="text-gray-400 mb-4">Identifier les asymptotes horizontales, verticales et obliques.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code4" class="code-editor w-full p-4" rows="26">import math
+
+def chercher_asymptotes(f, domaine, points_interdits):
+    """
+    Cherche les asymptotes d'une fonction
+    - domaine : (x_min, x_max) pour l'etude
+    - points_interdits : liste des points ou f n'est pas definie
+    """
+    print("Recherche d'asymptotes :")
+    print("=" * 50)
+    
+    # Asymptotes verticales
+    print("\n--- Asymptotes verticales ---")
+    for a in points_interdits:
+        # Tester les limites a gauche et a droite
+        for sens, val_init in [("gauche", a - 0.1), ("droite", a + 0.1)]:
+            try:
+                x = val_init
+                for _ in range(5):
+                    x = (x + a) / 2  # Se rapprocher de a
+                y = f(x)
+                if abs(y) > 1e6:
+                    print(f"  x = {a} (asymptote verticale, cote {sens})")
+                    break
+            except:
+                pass
+    
+    # Asymptotes horizontales
+    print("\n--- Asymptotes horizontales ---")
+    for direction, x_init in [("+infini", domaine[1]), ("-infini", domaine[0])]:
+        # Calculer f pour de grandes valeurs
+        x_vals = [x_init * (10**i) for i in range(5)]
+        y_vals = []
+        for x in x_vals:
+            try:
+                y_vals.append(f(x))
+            except:
+                y_vals.append(None)
+        
+        if y_vals[-1] is not None:
+            # Verifier si les valeurs se stabilisent
+            if all(abs(y_vals[-1] - y) < 0.01 for y in y_vals[-3:] if y is not None):
+                L = y_vals[-1]
+                if abs(L) < 1e10:
+                    print(f"  y = {L:.4f} (en {direction})")
+    
+    # Asymptote oblique (cas simple : fonction rationnelle)
+    print("\n--- Asymptote oblique ---")
+    print("  Pour trouver une asymptote oblique, on peut :")
+    print("  1. Calculer lim(f(x)/x) pour trouver a")
+    print("  2. Calculer lim(f(x) - ax) pour trouver b")
+
+# Exemple
+def f(x):
+    return (2*x**2 + 3*x + 1) / (x + 1)
+
+print("=" * 50)
+print("ETUDE DE f(x) = (2x^2 + 3x + 1) / (x + 1)")
+print("=" * 50)
+
+chercher_asymptotes(f, (-100, 100), [-1])
+
+# Simplification et verification
+print("\n--- Simplification algebrique ---")
+print("f(x) = (2x^2 + 3x + 1)/(x+1)")
+print("     = ((2x+1)(x+1))/(x+1)")
+print("     = 2x + 1  (pour x != -1)")
+
+# Verifier l'asymptote oblique y = 2x + 1
+print("\n--- Verification asymptote oblique y = 2x + 1 ---")
+for x in [100, 1000, 10000]:
+    y = f(x)
+    oblique = 2*x + 1
+    print(f"x = {x}: f(x) = {y:.2f}, 2x+1 = {oblique:.2f}, ecart = {abs(y - oblique):.6f}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code4', 'output4')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code4', 'asymptotes.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code4')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output4" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- QCM -->
+        <section id="qcm" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">QCM avec chrono</h2>
+                    <p class="text-center text-gray-400 mb-8">Testez vos connaissances sur les limites de fonctions</p>
+
+                    <div class="card p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                            <div class="flex items-center gap-4">
+                                <span class="text-gray-400">Question</span>
+                                <span id="qcm-progress" class="font-display text-2xl font-bold text-emerald-400">1/10</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <svg class="w-12 h-12" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="#262d38" stroke-width="8"/>
+                                    <circle id="timer-circle" class="timer-ring" cx="50" cy="50" r="45" fill="none" stroke-width="8" 
+                                            stroke-dasharray="283" stroke-dashoffset="0"/>
+                                </svg>
+                                <span id="timer-text" class="font-display text-2xl font-bold">60</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-bar mb-8">
+                            <div id="qcm-bar" class="progress-fill" style="width: 10%"></div>
+                        </div>
+
+                        <div id="qcm-question" class="mb-6">
+                            <p class="text-xl font-semibold mb-6">Chargement des questions...</p>
+                        </div>
+
+                        <div id="qcm-options" class="space-y-3 mb-6"></div>
+
+                        <div id="qcm-feedback" class="hidden mb-6 p-4 rounded-lg"></div>
+
+                        <div id="qcm-controls" class="flex flex-wrap gap-4">
+                            <button id="qcm-validate" onclick="validateAnswer()" class="btn-primary" disabled>Valider la reponse</button>
+                            <button id="qcm-next" onclick="nextQuestion()" class="btn-secondary hidden">Question suivante</button>
+                        </div>
+
+                        <div id="qcm-results" class="hidden text-center">
+                            <h3 class="font-display text-3xl font-bold mb-4">Resultats</h3>
+                            <p id="qcm-score" class="text-2xl mb-4"></p>
+                            <div id="qcm-details" class="text-left mb-6"></div>
+                            <button onclick="restartQCM()" class="btn-primary">Recommencer le QCM</button>
+                        </div>
+
+                        <div id="qcm-start" class="text-center">
+                            <p class="text-gray-400 mb-4">10 questions - 60 secondes par question</p>
+                            <button onclick="startQCM()" class="btn-primary">Commencer le QCM</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Contact -->
+        <section id="contact" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contact</h2>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">📋 Formulaire de retour</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=1e5c3a&bgcolor=ffffff&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform" alt="QR Formulaire">
+                                    <span class="contact-card-link">Google Forms ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Avis, erreur signalée ou question</p>
+                        </div>
+
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">👨‍👩‍👧 Parents — 15 min</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=9e3019&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min" alt="QR Parents">
+                                    <span class="contact-card-link">Calendly ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Présentation de l'outil & suivi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto text-center">
+            <p class="text-gray-500 text-sm">Application pedagogique - Niveau Terminale - Specialite Mathematiques</p>
+            <p class="text-gray-600 text-xs mt-2">Conforme au programme officiel 2024</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===== INITIALIZATION =====
+        let pyodide = null;
+        let currentQuestion = 0;
+        let score = 0;
+        let timer = null;
+        let timeLeft = 60;
+        let selectedAnswer = null;
+        let answered = false;
+        const defaultCodes = {};
+
+        // QCM Questions
+        const qcmQuestions = [
+            {
+                question: "$\\lim_{x \\to +\\infty} \\frac{3x+1}{x+2}$ est egale a :",
+                options: ["$3$", "$1$", "$\\frac{3}{2}$", "$+\\infty$"],
+                correct: 0,
+                explanation: "En factorisant par $x$ : $\\frac{3x+1}{x+2} = \\frac{3+\\frac{1}{x}}{1+\\frac{2}{x}} \\to \\frac{3}{1} = 3$."
+            },
+            {
+                question: "Si $\\lim_{x \\to +\\infty} f(x) = 2$, alors la courbe admet :",
+                options: ["Une asymptote verticale $x=2$", "Une asymptote horizontale $y=2$", "Une asymptote oblique", "Pas d'asymptote"],
+                correct: 1,
+                explanation: "Si $\\lim f(x) = L$ en $\\pm\\infty$, alors $y = L$ est une asymptote horizontale."
+            },
+            {
+                question: "$\\lim_{x \\to 0^+} \\frac{1}{x}$ est egal a :",
+                options: ["$0$", "$1$", "$+\\infty$", "$-\\infty$"],
+                correct: 2,
+                explanation: "Quand $x$ tend vers $0$ par valeurs positives, $\\frac{1}{x}$ tend vers $+\\infty$."
+            },
+            {
+                question: "La forme indeterminee du produit est :",
+                options: ["$0 \\times 1$", "$\\infty \\times 0$", "$\\infty \\times 1$", "$\\infty \\times \\infty$"],
+                correct: 1,
+                explanation: "Le produit $\\infty \\times 0$ est une forme indeterminee. $\\infty \\times \\infty = \\infty$ n'en est pas une."
+            },
+            {
+                question: "$\\lim_{x \\to +\\infty} \\frac{e^x}{x^2}$ est egal a :",
+                options: ["$0$", "$1$", "$+\\infty$", "Forme indeterminee"],
+                correct: 2,
+                explanation: "L'exponentielle l'emporte sur toute puissance de $x$ en $+\\infty$ : $\\frac{e^x}{x^n} \\to +\\infty$."
+            },
+            {
+                question: "Si $f(x) \\leq g(x)$ et $\\lim g(x) = +\\infty$, alors :",
+                options: ["$\\lim f(x) = -\\infty$", "$\\lim f(x) = +\\infty$", "On ne peut rien dire", "$\\lim f(x) = 0$"],
+                correct: 2,
+                explanation: "Le theoreme de comparaison dit : si $f \\geq g$ et $g \\to +\\infty$, alors $f \\to +\\infty$. Ici c'est l'inverse, on ne peut pas conclure pour $f$."
+            },
+            {
+                question: "Si $\\lim_{x \\to a} f(x) = \\pm\\infty$, alors $x = a$ est :",
+                options: ["Une asymptote horizontale", "Une asymptote verticale", "Une asymptote oblique", "Un extremum"],
+                correct: 1,
+                explanation: "Une limite infinie en un point $a$ correspond a une asymptote verticale d'equation $x = a$."
+            },
+            {
+                question: "$\\lim_{x \\to +\\infty} \\frac{\\ln x}{x}$ est egal a :",
+                options: ["$+\\infty$", "$1$", "$0$", "$-\\infty$"],
+                correct: 2,
+                explanation: "Le logarithme croit moins vite que $x$ : $\\frac{\\ln x}{x} \\to 0$ en $+\\infty$."
+            },
+            {
+                question: "Pour determiner la limite de $\\sqrt{x^2+1}$ en $+\\infty$, on utilise :",
+                options: ["Le theoreme des gendarmes", "La composee de limites", "L'Hopital", "La derivee"],
+                correct: 1,
+                explanation: "On pose $u = x^2+1$ et $g(u) = \\sqrt{u}$. Comme $u \\to +\\infty$ et $\\sqrt{u} \\to +\\infty$, par composee : $\\sqrt{x^2+1} \\to +\\infty$."
+            },
+            {
+                question: "$\\lim_{x \\to 0} \\frac{\\sin x}{x}$ est egal a :",
+                options: ["$0$", "$1$", "$+\\infty$", "N'existe pas"],
+                correct: 1,
+                explanation: "C'est une limite remarquable : $\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$."
+            }
+        ];
+
+        // ===== PYODIDE =====
+        async function initPyodide() {
+            const statusEl = document.getElementById('py-status');
+            try {
+                statusEl.textContent = 'Chargement...';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-400';
+                pyodide = await loadPyodide();
+                statusEl.textContent = 'Pret';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-emerald-900/50 text-emerald-400';
+            } catch (error) {
+                statusEl.textContent = 'Erreur';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-red-900/50 text-red-400';
+            }
+        }
+
+        async function runCode(inputId, outputId) {
+            if (!pyodide) {
+                document.getElementById(outputId).textContent = 'Python en cours de chargement...';
+                return;
+            }
+            const code = document.getElementById(inputId).value;
+            const outputEl = document.getElementById(outputId);
+            outputEl.textContent = 'Execution...';
+            try {
+                pyodide.runPython(`import sys; from io import StringIO; sys.stdout = StringIO()`);
+                await pyodide.runPythonAsync(code);
+                const stdout = pyodide.runPython('sys.stdout.getvalue()');
+                outputEl.textContent = stdout || 'Execution terminee.';
+            } catch (error) {
+                outputEl.textContent = 'Erreur:\n' + error.message;
+            }
+        }
+
+        function downloadCode(inputId, filename) {
+            const code = document.getElementById(inputId).value;
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function resetCode(inputId) {
+            if (defaultCodes[inputId]) {
+                document.getElementById(inputId).value = defaultCodes[inputId];
+            }
+        }
+
+        // ===== TABS =====
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                if (typeof renderMathInElement !== 'undefined') {
+                    renderMathInElement(document.getElementById('tab-' + btn.dataset.tab), {
+                        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                    });
+                }
+            });
+        });
+
+        // ===== ACCORDION =====
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.accordion-icon');
+            content.classList.toggle('open');
+            icon.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : '';
+            if (content.classList.contains('open') && typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(content, {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+        }
+
+        // ===== QCM =====
+        function startQCM() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            answered = false;
+            document.getElementById('qcm-start').classList.add('hidden');
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-controls').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= qcmQuestions.length) { showResults(); return; }
+            const q = qcmQuestions[currentQuestion];
+            answered = false;
+            selectedAnswer = null;
+            document.getElementById('qcm-progress').textContent = `${currentQuestion + 1}/${qcmQuestions.length}`;
+            document.getElementById('qcm-bar').style.width = `${((currentQuestion + 1) / qcmQuestions.length) * 100}%`;
+            document.getElementById('qcm-question').innerHTML = `<p class="text-xl font-semibold mb-6">${q.question}</p>`;
+            document.getElementById('qcm-options').innerHTML = q.options.map((opt, idx) => `
+                <button class="qcm-option w-full text-left" onclick="selectAnswer(${idx})">
+                    <span class="font-semibold mr-3">${String.fromCharCode(65 + idx)}.</span> ${opt}
+                </button>
+            `).join('');
+            document.getElementById('qcm-validate').disabled = true;
+            document.getElementById('qcm-validate').classList.remove('hidden');
+            document.getElementById('qcm-next').classList.add('hidden');
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.getElementById('qcm-question'), {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+            startTimer();
+        }
+
+        function selectAnswer(idx) {
+            if (answered) return;
+            selectedAnswer = idx;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => opt.classList.toggle('selected', i === idx));
+            document.getElementById('qcm-validate').disabled = false;
+        }
+
+        function validateAnswer() {
+            if (answered || selectedAnswer === null) return;
+            answered = true;
+            clearInterval(timer);
+            const q = qcmQuestions[currentQuestion];
+            const isCorrect = selectedAnswer === q.correct;
+            if (isCorrect) score++;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => {
+                if (i === q.correct) opt.classList.add('correct');
+                else if (i === selectedAnswer && !isCorrect) opt.classList.add('incorrect');
+            });
+            const feedbackEl = document.getElementById('qcm-feedback');
+            feedbackEl.classList.remove('hidden');
+            feedbackEl.className = `mb-6 p-4 rounded-lg ${isCorrect ? 'bg-emerald-900/30 border border-emerald-500' : 'bg-red-900/30 border border-red-500'}`;
+            feedbackEl.innerHTML = `<p class="font-semibold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${isCorrect ? 'Correct !' : 'Incorrect'}</p><p class="mt-2 text-gray-300">${q.explanation}</p>`;
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(feedbackEl, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+            }
+            document.getElementById('qcm-validate').classList.add('hidden');
+            document.getElementById('qcm-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() { currentQuestion++; showQuestion(); }
+
+        function startTimer() {
+            timeLeft = 60;
+            updateTimerDisplay();
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) { clearInterval(timer); if (!answered) validateAnswer(); }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer-text').textContent = timeLeft;
+            const circle = document.getElementById('timer-circle');
+            circle.style.strokeDashoffset = 283 * (1 - timeLeft / 60);
+            if (timeLeft <= 10) { circle.classList.add('danger'); circle.classList.remove('warning'); }
+            else if (timeLeft <= 20) { circle.classList.add('warning'); circle.classList.remove('danger'); }
+            else { circle.classList.remove('warning', 'danger'); }
+        }
+
+        function showResults() {
+            clearInterval(timer);
+            document.getElementById('qcm-controls').classList.add('hidden');
+            document.getElementById('qcm-question').innerHTML = '';
+            document.getElementById('qcm-options').innerHTML = '';
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            document.getElementById('qcm-results').classList.remove('hidden');
+            const percentage = Math.round((score / qcmQuestions.length) * 100);
+            let comment = '', color = '';
+            if (percentage >= 80) { comment = 'Excellent ! Maitrise parfaite des limites.'; color = 'text-emerald-400'; }
+            else if (percentage >= 60) { comment = 'Bien ! Continuez a vous entrainer.'; color = 'text-yellow-400'; }
+            else { comment = 'A revoir. Revoyez les theoremes et formes indeterminees.'; color = 'text-red-400'; }
+            document.getElementById('qcm-score').innerHTML = `<span class="${color}">${score}/${qcmQuestions.length}</span> <span class="text-gray-400">(${percentage}%)</span><br><span class="text-lg">${comment}</span>`;
+            document.getElementById('qcm-details').innerHTML = `<p class="text-gray-400 mt-4">Repartition :</p><ul class="mt-2 space-y-1"><li class="text-emerald-400">Reponses correctes : ${score}</li><li class="text-red-400">Reponses incorrectes : ${qcmQuestions.length - score}</li></ul>`;
+        }
+
+        function restartQCM() {
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-start').classList.remove('hidden');
+            document.getElementById('qcm-progress').textContent = '1/10';
+            document.getElementById('qcm-bar').style.width = '10%';
+            document.getElementById('timer-text').textContent = '60';
+            document.getElementById('timer-circle').style.strokeDashoffset = 0;
+            document.getElementById('timer-circle').classList.remove('warning', 'danger');
+        }
+
+        // ===== MOBILE MENU =====
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+        });
+
+        // ===== SCROLL REVEAL =====
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // ===== PARTICLES =====
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 25; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = (3 + Math.random() * 4) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.background = Math.random() > 0.5 ? 'var(--accent-primary)' : 'var(--accent-alt)';
+                particle.style.animationDelay = Math.random() * 32 + 's';
+                particle.style.animationDuration = (26 + Math.random() * 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ===== KATEX =====
+        function initKaTeX() {
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+            }
+        }
+
+        // ===== SAVE DEFAULT CODES =====
+        function saveDefaultCodes() {
+            ['code1', 'code2', 'code3', 'code4'].forEach(id => { defaultCodes[id] = document.getElementById(id).value; });
+        }
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            initPyodide();
+            saveDefaultCodes();
+            setTimeout(initKaTeX, 500);
+        });
+    </script>
+</body>
+</html>
